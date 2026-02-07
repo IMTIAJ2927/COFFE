@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coffee Morning – Cinematic Prompt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark light;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #111827 0, #020617 45%, #000 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+    }
+
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Glassy panel */
+    .glass {
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow:
+        0 26px 80px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(148, 163, 184, 0.15);
+    }
+
+    /* Gradient border for hero card */
+    .gradient-border {
+      position: relative;
+      border-radius: 1.5rem;
+      overflow: hidden;
+    }
+    .gradient-border::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background: conic-gradient(
+        from 160deg,
+        #f97316,
+        #eab308,
+        #22c55e,
+        #0ea5e9,
+        #a855f7,
+        #ec4899,
+        #f97316
+      );
+      opacity: 0.9;
+      animation: border-spin 16s linear infinite;
+    }
+    .gradient-border-inner {
+      position: relative;
+      margin: 1px;
+      border-radius: 1.45rem;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+    }
+    @keyframes border-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Prompt card hover */
+    .prompt-card {
+      transition:
+        transform 200ms ease,
+        box-shadow 200ms ease,
+        border-color 200ms ease,
+        background 200ms ease;
+    }
+    .prompt-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      border-color: rgba(248, 250, 252, 0.18);
+      background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.35), rgba(15, 23, 42, 0.96));
+    }
+
+    /* Tag chip */
+    .tag {
+      background: radial-gradient(circle at 0 0, rgba(249, 250, 251, 0.16), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.9);
+    }
+
+    /* Button */
+    .btn-main {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 150ms ease,
+        box-shadow 150ms ease,
+        background 150ms ease,
+        border-color 150ms ease;
+      box-shadow: 0 12px 30px rgba(248, 250, 252, 0.12);
+    }
+    .btn-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(248, 250, 252, 0.1), transparent 40%, rgba(248, 250, 252, 0.08));
+      transform: translateX(-100%);
+      transition: transform 400ms ease;
+    }
+    .btn-main:hover::before {
+      transform: translateX(0);
+    }
+    .btn-main:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(248, 250, 252, 0.18);
+    }
+
+    /* Textarea */
+    .prompt-area {
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+      transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+    }
+    .prompt-area:focus {
+      outline: none;
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.7),
+        0 18px 40px rgba(15, 23, 42, 0.95);
+      transform: translateY(-1px);
+    }
+
+    /* Simple shimmer for preview gradient overlay */
+    .shimmer {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.18), transparent 55%);
+      mix-blend-mode: screen;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: absolute;
+      inset-inline-end: 0.75rem;
+      bottom: 0.75rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.7rem;
+      color: rgba(209, 213, 219, 0.85);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      .tooltip {
+        display: none;
+      }
+    }
+
+    /* Floating gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(45px);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(248, 250, 252, 0.16), transparent 70%);
+      top: -40px;
+      left: -50px;
+    }
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.4), transparent 70%);
+      bottom: -80px;
+      right: -40px;
+    }
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.28), transparent 70%);
+      top: 35%;
+      right: 15%;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeInUp 550ms ease forwards;
+    }
+    .fade-in-delayed {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeInUp 650ms ease forwards;
+      animation-delay: 120ms;
+    }
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Simple toast */
+    #toast {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 1rem;
+      margin-inline: auto;
+      width: fit-content;
+      max-width: 90vw;
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(94, 234, 212, 0.7);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 16px 45px rgba(15, 23, 42, 0.95);
+      z-index: 50;
+    }
+
+    /* Coffee steam animation in preview */
+    .steam-line {
+      position: absolute;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(to top, rgba(248, 250, 252, 0.02), rgba(248, 250, 252, 0.55), rgba(248, 250, 252, 0));
+      opacity: 0.9;
+      animation: steam-rise 4.2s ease-in-out infinite;
+    }
+    .steam-line:nth-child(2) {
+      left: 50%;
+      animation-delay: 0.9s;
+      height: 55px;
+    }
+    .steam-line:nth-child(3) {
+      left: 64%;
+      animation-delay: 1.8s;
+      height: 65px;
+    }
+    @keyframes steam-rise {
+      0% {
+        transform: translate3d(-50%, 18px, 0) scaleY(0.4);
+        opacity: 0;
+      }
+      25% {
+        opacity: 0.9;
+      }
+      70% {
+        transform: translate3d(-50%, -18px, 0) scaleY(1);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate3d(-50%, -40px, 0) scaleY(1.05);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Background orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3 hidden md:block"></div>
+
+    <main class="max-w-6xl w-full space-y-10">
+      <!-- Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 fade-in">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-sky-500/5 px-3 py-1 text-xs text-sky-200/90 shadow-md shadow-sky-900/60">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Cinematic AI Prompt
+          </div>
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-slate-50">
+            Steaming Morning Coffee
+          </h1>
+          <p class="max-w-2xl text-sm sm:text-base text-slate-300/90 leading-relaxed">
+            A polished prompt crafted for cinematic image or video generation tools. Copy it as-is, or adjust mood, lighting, and motion to fit your scene.
+          </p>
+        </div>
+        <div class="flex gap-3 sm:flex-col sm:items-end">
+          <div class="tag px-3 py-1 text-xs font-medium text-slate-100 flex items-center gap-2">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/15 text-[0.65rem] text-amber-300 border border-amber-400/50">
+              4K
+            </span>
+            Photoreal • 16:9
+          </div>
+          <div class="tag px-3 py-1 text-xs font-medium text-slate-100 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+            Coffee • Lifestyle
+          </div>
+        </div>
+      </header>
+
+      <!-- Main layout -->
+      <section class="grid lg:grid-cols-2 gap-8 items-stretch fade-in-delayed">
+        <!-- Prompt Panel -->
+        <div class="glass rounded-2xl p-4 sm:p-6 lg:p-7 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-sm font-semibold tracking-wide uppercase text-slate-300/80">
+              Prompt
+            </h2>
+            <button
+              id="copyPromptBtn"
+              class="btn-main inline-flex items-center gap-2 rounded-full border border-slate-100/20 bg-gradient-to-r from-sky-500/20 via-cyan-400/25 to-emerald-400/25 px-3.5 py-1.5 text-xs font-medium text-slate-50"
+            >
+              <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/60 text-[0.6rem] border border-slate-100/30">
+                ⧉
+              </span>
+              Copy full prompt
+            </button>
+          </div>
+
+          <div class="relative mt-1">
+            <textarea
+              id="promptText"
+              rows="7"
+              class="prompt-area w-full rounded-xl px-3.5 py-3 text-sm text-slate-100 resize-none"
+            >Close-up, cinematic shot of a steaming cup of coffee on a rustic wooden table, soft golden morning light streaming in from a nearby window, shallow depth of field with a creamy bokeh background, detailed porcelain mug with subtle texture, gentle steam swirling upward in soft wisps, warm cozy color palette of rich browns and amber highlights, natural reflections on the coffee surface, subtle table grain detail in the foreground, slow camera dolly movement, smooth parallax as background shifts softly, 4K, ultra realistic, high dynamic range, filmic look, shot on 50mm lens, f/1.8, soft vignette.</textarea>
+            <div class="tooltip">
+              <span class="inline-flex h-3 w-3 items-center justify-center rounded-full bg-slate-800 text-[0.55rem] border border-slate-100/40">?</span>
+              <span>Use in Midjourney, Runway, Pika, or any AI video/image tool.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs text-slate-300/90 mt-2">
+            <div class="space-y-1.5">
+              <div class="font-semibold text-slate-100/90">Style</div>
+              <ul class="space-y-0.5">
+                <li class="flex items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-emerald-300"></span>
+                  Photorealistic, cinematic
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-emerald-300"></span>
+                  Shallow depth of field
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-emerald-300"></span>
+                  4K HDR, filmic
+                </li>
+              </ul>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-semibold text-slate-100/90">Suggested use</div>
+              <ul class="space-y-0.5">
+                <li class="flex items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-sky-300"></span>
+                  Product visuals
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-sky-300"></span>
+                  Morning mood reels
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="h-1 w-1 rounded-full bg-sky-300"></span>
+                  Café brand storytelling
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-3 border-t border-slate-700/70 pt-3 flex flex-wrap items-center gap-2 text-[0.7rem] text-slate-400">
+            <span class="uppercase tracking-wide text-slate-500">Quick variants:</span>
+            <button class="px-2.5 py-1 rounded-full border border-slate-500/60 bg-slate-900/60 hover:bg-slate-800 text-slate-100/90 transition text-[0.7rem]" data-variant="rainy">
+              Rainy window
+            </button>
+            <button class="px-2.5 py-1 rounded-full border border-slate-500/60 bg-slate-900/60 hover:bg-slate-800 text-slate-100/90 transition text-[0.7rem]" data-variant="minimal">
+              Minimal studio
+            </button>
+            <button class="px-2.5 py-1 rounded-full border border-slate-500/60 bg-slate-900/60 hover:bg-slate-800 text-slate-100/90 transition text-[0.7rem]" data-variant="evening">
+              Golden hour
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Preview -->
+        <div class="gradient-border">
+          <div class="gradient-border-inner p-3 sm:p-4 lg:p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3 text-xs text-slate-300/80">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 rounded-full bg-slate-900/80 border border-slate-700/80 px-2.5 py-1">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Live preview
+                </span>
+                <span class="hidden sm:inline text-[0.7rem] text-slate-400/90">
+                  Conceptual visualization of your prompt.
+                </span>
+              </div>
+              <span class="text-[0.7rem] text-slate-400/90">
+                50mm • f/1.8 • 1/200 • ISO 200
+              </span>
+            </div>
+
+            <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 aspect-video border border-slate-700/80 shadow-2xl shadow-black/80">
+              <!-- Wooden table background -->
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_10%_10%,rgba(248,250,252,0.04),transparent_55%),linear-gradient(to_top,#020617_10%,#111827_40%,#0b1120_100%)]">
+              </div>
+
+              <!-- Simulated wooden table plane -->
+              <div class="absolute -bottom-10 inset-x-0 h-40 bg-[radial-gradient(circle_at_50%_0,rgba(248,250,252,0.07),transparent_55%),repeating-linear-gradient(90deg,#4b3b2a_0,#4b3b2a_3px,#3a2a1d_3px,#3a2a1d_7px)] opacity-90 shadow-[0_-35px_60px_rgba(0,0,0,0.95)]"
+                   style="transform: perspective(900px) rotateX(60deg) translateY(10px); transform-origin: bottom;">
+              </div>
+
+              <!-- Light beam -->
+              <div class="absolute -left-10 top-0 w-2/3 h-full bg-gradient-to-br from-amber-100/6 via-amber-100/3 to-transparent opacity-90"
+                   style="transform: skewX(-12deg); mix-blend-mode: screen;">
+              </div>
+
+              <!-- Cup shadow -->
+              <div class="absolute left-1/2 bottom-12 w-44 h-14 bg-black/65 rounded-full blur-2xl"
+                   style="transform: translateX(-50%) scaleX(1.3);">
+              </div>
+
+              <!-- Cup body -->
+              <div class="absolute left-1/2 bottom-14 w-36 h-28 rounded-[40%] bg-gradient-to-tr from-slate-950 via-slate-800 to-slate-500 shadow-[0_18px_45px_rgba(0,0,0,1)] border border-slate-500/80"
+                   style="transform: translateX(-50%);">
+              </div>
+
+              <!-- Cup rim -->
+              <div class="absolute left-1/2 bottom-[6.4rem] w-32 h-8 rounded-full bg-gradient-to-b from-slate-100 via-slate-200 to-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.9)]"
+                   style="transform: translateX(-50%);">
+              </div>
+
+              <!-- Coffee surface -->
+              <div class="absolute left-1/2 bottom-[6.5rem] w-[7.1rem] h-6 rounded-full bg-gradient-to-b from-amber-900 via-amber-800 to-amber-700 shadow-inner"
+                   style="transform: translateX(-50%); box-shadow: inset 0 2px 4px rgba(15,23,42,0.65);">
+              </div>
+
+              <!-- Cup handle -->
+              <div class="absolute left-[63%] bottom-[4.4rem] w-10 h-16 border-[6px] border-slate-300/80 rounded-full bg-slate-900/60 shadow-[0_8px_18px_rgba(0,0,0,0.8)]">
+              </div>
+
+              <!-- Steam group -->
+              <div class="absolute inset-x-0 bottom-[8.5rem] h-24">
+                <div class="steam-line" style="left:36%; height:60px;"></div>
+                <div class="steam-line"></div>
+                <div class="steam-line"></div>
+              </div>
+
+              <!-- Bokeh circles -->
+              <div class="absolute -top-10 right-6 w-24 h-24 rounded-full border border-amber-100/35 bg-amber-100/10 blur-sm"></div>
+              <div class="absolute top-6 right-24 w-10 h-10 rounded-full border border-amber-100/40 bg-amber-100/12 blur-[1px]"></div>
+              <div class="absolute top-16 left-10 w-20 h-20 rounded-full border border-sky-100/40 bg-sky-100/10 blur-[1px]"></div>
+
+              <!-- Foreground blur -->
+              <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/40 to-transparent pointer-events-none"></div>
+
+              <!-- Shimmer overlay -->
+              <div class="shimmer"></div>
+
+              <!-- Camera move indicator -->
+              <div class="absolute bottom-3 left-3 flex items-center gap-2 text-[0.7rem] text-slate-200/80 bg-slate-900/80 border border-slate-600/80 rounded-full px-2.5 py-1 backdrop-blur-md">
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Slow dolly-in
+                </span>
+                <span class="h-px w-4 bg-slate-500/80"></span>
+                <span>Parallax background</span>
+              </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="mt-1 grid grid-cols-3 gap-3 text-[0.7rem] text-slate-300/90">
+              <div class="prompt-card rounded-lg border border-slate-600/80 bg-slate-900/70 px-3 py-2 flex flex-col gap-1">
+                <span class="text-slate-400">Camera</span>
+                <span class="font-medium text-slate-100">50mm prime</span>
+                <span class="text-slate-400">Soft dolly forward</span>
+              </div>
+              <div class="prompt-card rounded-lg border border-slate-600/80 bg-slate-900/70 px-3 py-2 flex flex-col gap-1">
+                <span class="text-slate-400">Lighting</span>
+                <span class="font-medium text-slate-100">Morning window</span>
+                <span class="text-slate-400">Warm, directional</span>
+              </div>
+              <div class="prompt-card rounded-lg border border-slate-600/80 bg-slate-900/70 px-3 py-2 flex flex-col gap-1">
+                <span class="text-slate-400">Mood</span>
+                <span class="font-medium text-slate-100">Calm & cozy</span>
+                <span class="text-slate-400">Subtle steam motion</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast">
+      <span>Prompt copied to clipboard.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const copyBtn = document.getElementById("copyPromptBtn");
+      const promptText = document.getElementById("promptText");
+      const toast = document.getElementById("toast");
+      const variantButtons = document.querySelectorAll("[data-variant]");
+
+      const basePrompt =
+        "Close-up, cinematic shot of a steaming cup of coffee on a rustic wooden table, soft golden morning light streaming in from a nearby window, shallow depth of field with a creamy bokeh background, detailed porcelain mug with subtle texture, gentle steam swirling upward in soft wisps, warm cozy color palette of rich browns and amber highlights, natural reflections on the coffee surface, subtle table grain detail in the foreground, slow camera dolly movement, smooth parallax as background shifts softly, 4K, ultra realistic, high dynamic range, filmic look, shot on 50mm lens, f/1.8, soft vignette.";
+
+      const variants = {
+        rainy:
+          "Close-up, cinematic shot of a steaming cup of coffee on a rustic wooden table beside a rain‑streaked window, soft overcast morning light diffused through wet glass, gentle raindrops and blurred city lights in the background bokeh, detailed porcelain mug with subtle texture, steam swirling upward in soft wisps, cozy cool‑toned color palette with warm amber highlights on the coffee surface, subtle reflections of raindrops on the table, slow camera dolly movement, smooth parallax as raindrops slide down the window softly, 4K, ultra realistic, high dynamic range, filmic look, shot on 50mm lens, f/1.8, soft vignette.",
+        minimal:
+          "Close-up, cinematic shot of a steaming cup of coffee on a clean minimal wooden table in a bright studio setting, soft diffused morning light from a large window, pure neutral backdrop with subtle gradient, matte white ceramic cup with precise edges and refined texture, gentle steam rising in elegant wisps, balanced warm and cool tones, subtle reflection on the tabletop, minimalist composition with lots of negative space, slow camera dolly movement, smooth parallax with barely visible background shift, 4K, ultra realistic, high dynamic range, filmic look, shot on 50mm lens, f/2, soft vignette.",
+        evening:
+          "Close-up, cinematic shot of a steaming cup of coffee on a rustic wooden table at golden hour, warm orange sunlight streaming in low through a window, soft long shadows and glowing highlights, shallow depth of field with dreamy bokeh from sun flares in the background, detailed ceramic mug catching warm rim light, steam rising in illuminated wisps, rich color palette of deep browns, amber, and honey gold, subtle reflections on the coffee surface and table, slow camera dolly movement, gentle parallax as the sunlit background shifts softly, 4K, ultra realistic, high dynamic range, filmic look, shot on 50mm lens, f/1.6, soft vignette."
+      };
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.style.display = "flex";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        requestAnimationFrame(() => {
+          toast.style.transition = "opacity 160ms ease, transform 160ms ease";
+          toast.style.opacity = "1";
+          toast.style.transform = "translateY(0)";
+        });
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          setTimeout(() => {
+            toast.style.display = "none";
+          }, 200);
+        }, 1600);
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(promptText.value.trim());
+          showToast("Prompt copied to clipboard.");
+        } catch (err) {
+          promptText.select();
+          document.execCommand("copy");
+          showToast("Copied (fallback mode).");
+        }
+      });
+
+      variantButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const type = btn.getAttribute("data-variant");
+          const prompt = variants[type] || basePrompt;
+          promptText.value = prompt;
+          showToast("Variant applied. You can tweak and copy.");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
